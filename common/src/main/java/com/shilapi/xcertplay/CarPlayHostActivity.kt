@@ -103,6 +103,10 @@ import com.shilapi.xcertplay.media.CarPlayTouchMapper
 import com.shilapi.xcertplay.media.CarPlayVideoLayout
 import com.shilapi.xcertplay.media.MediaAudioBuffer
 import com.shilapi.xcertplay.network.CarPlayVpnService
+import com.shilapi.xcertplay.ola.OlaBluetoothCleanup
+import com.shilapi.xcertplay.ola.OlaOverlayBar
+import com.shilapi.xcertplay.ola.OlaVehicleSource
+import com.shilapi.xcertplay.ola.OlaWifiP2pCleanup
 import com.shilapi.xcertplay.orchestration.CarPlayController
 import com.shilapi.xcertplay.orchestration.CarPlayRuntimeConfig
 import com.shilapi.xcertplay.network.WirelessStartupFailure
@@ -904,6 +908,9 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
         NavigationWidgetUpdater.attach(applicationContext)
         CarPlayCallKeys.install(applicationContext)
+        OlaVehicleSource.start(applicationContext)
+        OlaVehicleSource.addLockListener(scooterLockListener)
+        OlaVehicleSource.addHandleBarListener(handleBarListener)
         CenterMapOverlay.requestShow = ::showCenterMap
         MapMirrors.sink = mirrorSink
         MapMirrors.onChanged = mirrorsChanged
@@ -2026,6 +2033,8 @@ open class CarPlayHostActivity : ComponentActivity() {
             return
         }
         CarPlayScreen.destroyed(this)
+        OlaVehicleSource.removeLockListener(scooterLockListener)
+        OlaVehicleSource.removeHandleBarListener(handleBarListener)
         runCatching { unregisterReceiver(bluetoothOnReceiver) }
         mainHandler.removeCallbacks(hideTemporarySystemBars)
         dropHeldTouch()
@@ -2088,7 +2097,22 @@ open class CarPlayHostActivity : ComponentActivity() {
     }
 
     private fun buildContentView(): View {
+        val outer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.BLACK)
+        }
+        val olaOverlay = OlaOverlayBar(
+            context = this,
+            onBack = {
+                releaseCarPlayTouches()
+                moveTaskToBack(true)
+            },
+            onClose = { closeAndTeardownWifiP2p(disconnectBluetooth = false) },
+            onLock = { closeAndTeardownWifiP2p(disconnectBluetooth = true) },
+        )
+        outer.addView(olaOverlay, LinearLayout.LayoutParams(-1, dp(52)))
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        outer.addView(root, LinearLayout.LayoutParams(-1, 0, 1f))
         val video = TextureView(this).apply {
             isOpaque = false
             surfaceTextureListener = textureListener
@@ -2288,7 +2312,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         connectionHelpView = help
         connectionPanel = viewport
         updateDebugOverlays()
-        return root
+        return outer
     }
 
     // DiPlay's side panel: placed over the part of the stream CarPlay leaves black (placeSidePanel), so it
@@ -5834,11 +5858,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             savePairRecord = { record -> AirPlayPersistence.saveLockdownRecord(this, record) },
             clearPairRecord = { devicePublicKey -> AirPlayPersistence.clearLockdownRecord(this, devicePublicKey) },
             locationProvider = locationProvider,
-            vehicleStatusProvider = if (com.shilapi.xcertplay.hud.BydOutputSettings.batteryToIphoneActive(this)) {
-                com.shilapi.xcertplay.hud.BydNavigationOutputs.batteryStatus(applicationContext)
-            } else {
-                null
-            },
+            vehicleStatusProvider = OlaVehicleSource.asVehicleStatusProvider(),
         )
         controller = next
         resetSidePanel() // a new session starts without the side panel
@@ -6399,6 +6419,57 @@ open class CarPlayHostActivity : ComponentActivity() {
             .putExtra("page", page).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT), ::appendLog)
     }
 
+    private val scooterLockListener: () -> Unit = {
+        if (!isDestroyed && !isFinishing) {
+            closeAndTeardownWifiP2p(disconnectBluetooth = true)
+        }
+    }
+
+    private val handleBarListener: (OlaVehicleSource.HandleBarEvent) -> Unit = { event ->
+        if (!isDestroyed && !isFinishing) {
+            when (event) {
+                OlaVehicleSource.HandleBarEvent.PLAY_PAUSE ->
+                    controller?.sendMediaButton(CarPlayMediaButton.PLAY_PAUSE)
+                OlaVehicleSource.HandleBarEvent.NEXT ->
+                    controller?.sendMediaButton(CarPlayMediaButton.NEXT)
+                OlaVehicleSource.HandleBarEvent.PREVIOUS ->
+                    controller?.sendMediaButton(CarPlayMediaButton.PREVIOUS)
+                OlaVehicleSource.HandleBarEvent.SIRI ->
+                    controller?.requestSiri()
+                OlaVehicleSource.HandleBarEvent.VOLUME_UP ->
+                    getSystemService(android.media.AudioManager::class.java)?.adjustStreamVolume(
+                        android.media.AudioManager.STREAM_MUSIC,
+                        android.media.AudioManager.ADJUST_RAISE,
+                        android.media.AudioManager.FLAG_SHOW_UI,
+                    )
+                OlaVehicleSource.HandleBarEvent.VOLUME_DOWN ->
+                    getSystemService(android.media.AudioManager::class.java)?.adjustStreamVolume(
+                        android.media.AudioManager.STREAM_MUSIC,
+                        android.media.AudioManager.ADJUST_LOWER,
+                        android.media.AudioManager.FLAG_SHOW_UI,
+                    )
+            }
+        }
+    }
+
+    private fun closeAndTeardownWifiP2p(disconnectBluetooth: Boolean = false) {
+        releaseCarPlayTouches()
+        OlaVehicleSource.removeLockListener(scooterLockListener)
+        OlaVehicleSource.removeHandleBarListener(handleBarListener)
+        OlaWifiP2pCleanup.removeGroup(applicationContext)
+        if (disconnectBluetooth) {
+            OlaBluetoothCleanup.disconnectAudioProfiles(applicationContext)
+        }
+        shutdown(terminateProcess = false, reason = if (disconnectBluetooth) "Scooter locked" else "User closed OLApple") {
+            OlaWifiP2pCleanup.removeGroup(applicationContext)
+            if (disconnectBluetooth) {
+                OlaBluetoothCleanup.disconnectAudioProfiles(applicationContext)
+            }
+            OlaVehicleSource.stop()
+            finishAndRemoveTask()
+        }
+    }
+
     /** Keep a timed-out sink visible to surface teardown until its codecs have actually been released. */
     private fun closeRetiringSink(owner: AndroidMediaSink) {
         owner.close()
@@ -6750,6 +6821,10 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     private fun onHostTouch(view: View, event: MotionEvent): Boolean {
         if (menuOpen) return true
+        if (OlaVehicleSource.currentState.isMoving) {
+            releaseCarPlayTouches()
+            return true
+        }
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
