@@ -12,6 +12,8 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import com.shilapi.xcertplay.host.R
+import com.shilapi.xcertplay.ola.OlaVehicleSource
+import com.shilapi.xcertplay.ola.OlaWifiP2pCleanup
 
 /** Keeps an explicitly started connection alive when another car app is in the foreground. */
 class DiPlaySessionService : Service() {
@@ -19,6 +21,8 @@ class DiPlaySessionService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             CarPlayBackgroundSession.stop()
+            OlaWifiP2pCleanup.removeGroup(applicationContext)
+            OlaVehicleSource.stop()
             stopSelf()
             return START_NOT_STICKY
         }
@@ -35,7 +39,7 @@ class DiPlaySessionService : Service() {
         val stop = PendingIntent.getService(this, 1, Intent(this, DiPlaySessionService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = builder
             .setSmallIcon(R.drawable.ic_diplay_notification)
-            .setContentTitle("DiPlay")
+            .setContentTitle("OLApple")
             .setContentText("CarPlay connection running")
             .setContentIntent(open).setOngoing(true)
             .addAction(Notification.Action.Builder(null, "Disconnect", stop).build()).build()
@@ -55,10 +59,16 @@ class DiPlaySessionService : Service() {
         return START_NOT_STICKY
     }
     override fun onTaskRemoved(rootIntent: Intent?) {
-        // BYD's recents force-stops the package ~10 ms after removing the task: end guidance first.
-        com.shilapi.xcertplay.hud.BydNavigationOutputs.endNow()
         CarPlayBackgroundSession.stop()
+        OlaWifiP2pCleanup.removeGroup(applicationContext)
+        OlaVehicleSource.stop()
         stopSelf()
+    }
+
+    override fun onDestroy() {
+        OlaWifiP2pCleanup.removeGroup(applicationContext)
+        OlaVehicleSource.stop()
+        super.onDestroy()
     }
     companion object {
         const val ACTION_STOP = "com.shihab.diplay.DISCONNECT"

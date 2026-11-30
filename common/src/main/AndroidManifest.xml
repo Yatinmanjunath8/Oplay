@@ -85,14 +85,7 @@
             android:resizeableActivity="true"
             android:screenOrientation="fullSensor"
             android:theme="@style/Theme.Xcertplay"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
-                android:resource="@xml/usb_device_filter" />
-        </activity>
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- The same CarPlay screen in DiPlay's own task, declared as it was up to 0.2.11, for launchers that show
              that task in a card or picture-in-picture window (#463). CarPlayScreen chooses between the two. -->

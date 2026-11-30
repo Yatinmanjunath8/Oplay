@@ -200,6 +200,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     private var homeCardTitle: TextView? = null
     private var homeConnectionHint: TextView? = null
     private var homeLastProblem: TextView? = null
+    private var homeWifiP2pStatus: TextView? = null
     private var connectButton: Button? = null
     private var disconnectButton: Button? = null
     private var lastRunning: Boolean? = null
@@ -701,7 +702,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             (settingsSearchExpanded && settingsSearchBox?.hasFocus() == true)
         settingsSearchBox = null
         if (page != "settings") clearSettingsSearchState()
-        status = null; homeLastProblem = null; connectButton = null; disconnectButton = null; lastRunning = null; carButtonCard = null
+        status = null; homeLastProblem = null; homeWifiP2pStatus = null; connectButton = null; disconnectButton = null; lastRunning = null; carButtonCard = null
         reconnectBar = null
         renderedWheelKeyService = null
         readinessCard = null
@@ -995,6 +996,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             homeLastProblem = label("", 15, MUTED).apply { setPadding(0, dp(14), 0, 0) }.also(card::addView)
         }
         card.addView(homeButton(getString(R.string.choose_iphone), false) { choosePhone() }, matchButton(if (compact) CONTROL_GAP_DP else 16, if (compact) 46 else 56))
+        homeWifiP2pStatus = label("Wi-Fi Direct: checking…", 13, MUTED).apply {
+            setPadding(0, dp(10), 0, 0)
+        }.also(card::addView)
         disconnectButton = homeButton(getString(R.string.disconnect), false) {
             disconnectButton?.isEnabled = false
             CarPlayBackgroundSession.stop { runOnUiThread { refreshStatus() } }
@@ -1010,9 +1014,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             gravity = Gravity.CENTER
             addView(logo, LinearLayout.LayoutParams(dp(96), dp(96)))
         }
-        right.addView(homeButton(getString(R.string.connect_with_usb), false) { connect(false) }, matchButton(height = if (compact) 54 else 68))
-        if (!compact) right.addView(label(getString(R.string.plug_your_iphone_into_a_usb_data_port_allow_carplay_when_y), 14, MUTED).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(10), dp(8), dp(24)) })
-        else right.addView(space(16))
         right.addView(homeButton(getString(R.string.settings), false) { page = "settings"; render() }, matchButton(height = if (compact) 54 else 68))
         if (!compact) right.addView(label(getString(R.string.make_diplay_feel_right_for_your_car), 14, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(24)) })
         else right.addView(space(12))
@@ -3618,10 +3619,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             card.addView(label(getString(R.string.return_from_car_settings_to_diplay_then_connect_accept_the), 16, MUTED))
             card.addView(button(getString(R.string.connect_phone), true) { connect(true) }, matchButton(12, 60))
         }
-        section(content, getString(R.string.prefer_a_cable)) { card ->
-            card.addView(label(getString(R.string.use_a_usb_data_cable_and_the_car_s_usb_data_port_unlock_yo), 16, MUTED))
-            card.addView(button(getString(R.string.connect_with_usb), false) { connect(false) }, matchButton(12, 60))
-        }
     }
 
     private fun wirelessLinkControls(parent: LinearLayout) {
@@ -6183,6 +6180,33 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         connectButton?.isEnabled = setupError == null
         refreshReconnectBar()
         refreshReadiness()
+        refreshWifiP2pStatus()
+    }
+
+    private fun refreshWifiP2pStatus() {
+        val target = homeWifiP2pStatus ?: return
+        try {
+            val mgr = applicationContext.getSystemService(Context.WIFI_P2P_SERVICE) as? android.net.wifi.p2p.WifiP2pManager
+            val ch = mgr?.initialize(applicationContext, mainLooper, null)
+            if (mgr == null || ch == null) {
+                target.text = "Wi-Fi Direct: unavailable"
+                return
+            }
+            mgr.requestGroupInfo(ch) { group ->
+                runOnUiThread {
+                    homeWifiP2pStatus?.text = if (group != null) {
+                        "Wi-Fi Direct: ${group.networkName} (active)"
+                    } else {
+                        "Wi-Fi Direct: none"
+                    }
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                    runCatching { ch.close() }
+                }
+            }
+        } catch (_: Throwable) {
+            target.text = "Wi-Fi Direct: permission needed"
+        }
     }
     private fun authorizeClusterRouting() {
         val app = applicationContext
