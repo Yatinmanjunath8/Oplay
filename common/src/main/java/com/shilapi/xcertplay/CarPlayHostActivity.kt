@@ -2097,22 +2097,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     }
 
     private fun buildContentView(): View {
-        val outer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
-        }
-        val olaOverlay = OlaOverlayBar(
-            context = this,
-            onBack = {
-                releaseCarPlayTouches()
-                moveTaskToBack(true)
-            },
-            onClose = { closeAndTeardownWifiP2p(disconnectBluetooth = false) },
-            onLock = { closeAndTeardownWifiP2p(disconnectBluetooth = true) },
-        )
-        outer.addView(olaOverlay, LinearLayout.LayoutParams(-1, dp(52)))
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
-        outer.addView(root, LinearLayout.LayoutParams(-1, 0, 1f))
         val video = TextureView(this).apply {
             isOpaque = false
             surfaceTextureListener = textureListener
@@ -2294,9 +2279,19 @@ open class CarPlayHostActivity : ComponentActivity() {
         fpsCounter = FpsCounterOverlay(this, mainHandler) { sink?.liveVideoCounters() }.also { counter ->
             // CarPlay's picture is never mirrored, so the counter stays top-right in right-to-left locales too.
             root.addView(counter.view, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.RIGHT).apply {
-                setMargins(0, dp(12), dp(12), 0)
+                setMargins(0, dp(58), dp(12), 0)
             })
         }
+        val olaOverlay = OlaOverlayBar(
+            context = this,
+            onBack = {
+                releaseCarPlayTouches()
+                moveTaskToBack(true)
+            },
+            onClose = { closeAndTeardownWifiP2p(disconnectBluetooth = false) },
+            onLock = { closeAndTeardownWifiP2p(disconnectBluetooth = true) },
+        )
+        root.addView(olaOverlay, FrameLayout.LayoutParams(-1, dp(54), Gravity.TOP))
         settingsMenu = buildSettingsMenu().apply { visibility = View.GONE }
         root.addView(settingsMenu, FrameLayout.LayoutParams(-1, -1))
         safeAreaEditor = buildSafeAreaEditor().apply { visibility = View.GONE }
@@ -2312,7 +2307,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         connectionHelpView = help
         connectionPanel = viewport
         updateDebugOverlays()
-        return outer
+        return root
     }
 
     // DiPlay's side panel: placed over the part of the stream CarPlay leaves black (placeSidePanel), so it
@@ -5111,13 +5106,21 @@ open class CarPlayHostActivity : ComponentActivity() {
         val disableSafeArea = mainDisplayDisableSafeArea || nativeMasks
         val savedSafeArea = AirPlayPersistence.loadSafeAreaRect(this, size.width, size.height)
         val fittedSafeArea = if (savedSafeArea == null && !disableSafeArea) fittedSafeArea(size) else null
+        val topBarInsetPx = dp(54)
+        val baseSafeArea = savedSafeArea ?: fittedSafeArea ?: SafeAreaRect(0, 0, size.width, size.height)
+        val effectiveTop = maxOf(baseSafeArea.top, topBarInsetPx).coerceAtMost((baseSafeArea.bottom - 1).coerceAtLeast(0))
+        val effectiveSafeArea = if (disableSafeArea) {
+            null
+        } else {
+            baseSafeArea.copy(top = effectiveTop)
+        }
         if (fittedSafeArea != null) {
             appendLog("Safe area fitted to the notch and rounded corners: ${fittedSafeArea.width}x${fittedSafeArea.height} " +
                 "at (${fittedSafeArea.left}, ${fittedSafeArea.top}) in ${size.width}x${size.height}")
         }
         val display = scaledDisplay.copy(
             safeArea = if (disableSafeArea) null else AirPlaySafeArea.toInsets(
-                mapping = savedSafeArea ?: fittedSafeArea,
+                mapping = effectiveSafeArea,
                 activityWidthPixels = size.width,
                 activityHeightPixels = size.height,
                 displayWidthPixels = scaledDisplay.widthPixels,
