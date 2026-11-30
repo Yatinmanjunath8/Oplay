@@ -150,9 +150,9 @@ object AirPlayPersistence {
     private const val SAFE_AREA_KEY_PREFIX = "safe_area_"
     private const val CUSTOM_ICON_FILE = "airplay-icon.png"
 
-    const val DEFAULT_MANUFACTURER = "DiPlay"
-    const val DEFAULT_MODEL = "DiPlay"
-    const val DEFAULT_OEM_LABEL = "BYD"
+    const val DEFAULT_MANUFACTURER = "OLApple"
+    const val DEFAULT_MODEL = "OLApple"
+    const val DEFAULT_OEM_LABEL = "Ola"
     const val DEFAULT_CAR_BRAND = "default"
     const val DEFAULT_MFI_I2C_PATH = "/dev/i2c-1"
 
@@ -212,7 +212,7 @@ object AirPlayPersistence {
 
     fun loadUiScalePercent(context: Context): Int = CarPlayUiScale.sanitize(
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getInt(KEY_UI_SCALE_PERCENT, CarPlayUiScale.DEFAULT),
+            .getInt(KEY_UI_SCALE_PERCENT, 115),
     )
 
     fun saveUiScalePercent(context: Context, percent: Int) {
@@ -798,8 +798,9 @@ object AirPlayPersistence {
     }
 
     /** Offer no CarPlay audio, so the iPhone keeps audio on its Bluetooth link with the car; applies at reconnect. */
+    /** Play media over the scooter's Bluetooth / AirPods / iPhone speaker without CarPlay audio takeover. */
     fun loadCarBluetoothAudio(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_BLUETOOTH_AUDIO, false)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_BLUETOOTH_AUDIO, true)
 
     fun saveCarBluetoothAudio(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CAR_BLUETOOTH_AUDIO, enabled).apply()
@@ -807,7 +808,7 @@ object AirPlayPersistence {
 
     /** Drop the car's own Bluetooth music link to the session's iPhone while CarPlay runs (#1343); applies at reconnect. */
     fun loadCarMusicLinkDrop(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_MUSIC_LINK_DROP, false)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_MUSIC_LINK_DROP, true)
 
     fun saveCarMusicLinkDrop(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CAR_MUSIC_LINK_DROP, enabled).apply()

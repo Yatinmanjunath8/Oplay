@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 /** Request a larger canvas for smaller CarPlay controls, then fit it to the same touch surface. */
 object CarPlayUiScale {
     const val DEFAULT = 100
-    val presets = listOf(75, 85, DEFAULT, 115)
+    val presets = listOf(75, 85, DEFAULT, 115, 130)
 
     fun sanitize(percent: Int): Int = percent.takeIf { it in presets } ?: DEFAULT
 
@@ -13,6 +13,7 @@ object CarPlayUiScale {
         75 -> "Smaller"
         85 -> "Small"
         115 -> "Large"
+        130 -> "Larger"
         else -> "Default"
     }
 
