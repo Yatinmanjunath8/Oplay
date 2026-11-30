@@ -1,3 +1,22 @@
+# OLApple
+
+**Wireless Apple CarPlay for the Ola S1 Pro Gen 1 head unit.**  
+Fork of [shihabal3amri/DiPlay](https://github.com/shihabal3amri/DiPlay) developed by [**Yatinmanjunath8**](https://github.com/Yatinmanjunath8).
+
+## What OLApple Adds for Ola S1 Pro Gen 1
+
+- **Dedicated Top Telemetry Bar (Above CarPlay Viewport):** CarPlay renders cleanly below the 52 dp bar so Phone dialer, Maps, and top controls remain unobstructed.
+- **Live Vehicle Data (`vehicleparser` AIDL):** Speed, range, drive mode (with Reverse / Easy Park highlights), and battery SOC + charging status — plus iAP2 EV status (`Iap2VehicleStatus`) for Apple Maps EV routing.
+- **Park-Mode Controls:** `Lock` and `Trunk` buttons appear only when parked and stationary; `Trunk` turns red when open and triggers a moving `TRUNK` warning if ridden open.
+- **Riding Safety & Telltales:** Touch input on CarPlay locks automatically while moving (`speed > 0` or `motorRpm > 80`); `Back` and `Close` hide while riding and reveal `◀`/`▶` indicators, `HI`/`LO` beam telltales, and `STAND` / `CRUISE` / `REGEN` / `HOLD` badges.
+- **Wireless-Only & Clean Teardown:** Wired USB prompts removed; closing (`✕`) or locking the scooter tears down the Wi-Fi Direct group and disconnects the scooter's audio Bluetooth (leaving Vehicle BLE untouched).
+- **Audio & Handlebar Controls:** `CarBluetoothAudio` enabled by default to avoid A2DP/CarPlay 1-second pause conflicts; handlebar Play/Pause, Next, Previous, Siri, and Volume routed via `IHandleBarCallbacks` → CarPlay HID.
+- **Auto-Reconnect & 7" Scaling:** Auto-connect on open/Bluetooth connect enabled by default; CarPlay UI scaling tuned to `115%` (`130%` preset available).
+
+---
+
+*Upstream DiPlay README below:*
+
 # DiPlay
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
