@@ -14,7 +14,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.shihab.diplay"
+        applicationId = "com.yatinmanjunath.display"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
