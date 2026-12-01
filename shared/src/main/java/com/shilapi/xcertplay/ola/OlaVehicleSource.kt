@@ -441,8 +441,7 @@ object OlaVehicleSource {
         DriveModes.HYPER -> "Hyper"
         DriveModes.CUSTOM -> "Custom"
         DriveModes.PARK -> "Park"
-        DriveModes.REVERSE -> "Reverse"
-        DriveModes.PARK_ASSIST -> "Easy Park"
+        DriveModes.REVERSE, DriveModes.PARK_ASSIST -> "Easy Park"
         DriveModes.ADAPTIVE_BOOST, DriveModes.BOOST2 -> "Boost"
         DriveModes.SERVICE -> "Service"
     }

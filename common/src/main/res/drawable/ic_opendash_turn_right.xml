@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="22dp"
+    android:viewportWidth="30"
+    android:viewportHeight="22">
+    <!-- OpenDash TurnArrow right -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,11 L15,0 L15,6.6 L0,6.6 L0,15.4 L15,15.4 L15,22 Z" />
+</vector>

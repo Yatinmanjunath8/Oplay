@@ -16,18 +16,8 @@ import android.widget.TextView
 import com.shilapi.xcertplay.host.R
 
 /**
- * Transparent floating Liquid Glass top bar rendered over the extended CarPlay wallpaper.
- * CarPlay's top SafeArea inset keeps interactive CarPlay controls safely below this bar.
- *
- * Stationary (!state.isMoving):
- *   Left:   [(<-)] [STAND if down]
- *   Center: [(Lock)] [Speed | Range | Mode] [Battery %] [(Trunk)]
- *   Right:  [(X)]
- *
- * Moving (state.isMoving):
- *   Left:   [HI] [LO] [STAND if down]
- *   Center: [<] [Speed | Range | Mode] [Battery %] [>] [CRUISE] [REGEN] [HOLD] [TRUNK]
- *   Right:  (Close hidden)
+ * Transparent floating Liquid Glass top bar using OpenDash icons, rendered over the extended
+ * CarPlay wallpaper (CarPlay top SafeArea keeps CarPlay UI below this bar).
  */
 class OlaOverlayBar(
     context: Context,
@@ -36,10 +26,12 @@ class OlaOverlayBar(
     private val onLock: () -> Unit = {},
 ) : LinearLayout(context) {
 
-    private val backBtn: TextView
-    private val closeBtn: TextView
-    private val highBeamBadge: TextView
-    private val lowBeamBadge: TextView
+    private val backBtn: FrameLayout
+    private val closeBtn: FrameLayout
+    private val highBeamBadge: FrameLayout
+    private val highBeamIcon: ImageView
+    private val lowBeamBadge: FrameLayout
+    private val lowBeamIcon: ImageView
     private val sideStandBadge: TextView
     private val lockBtn: FrameLayout
     private val trunkBtn: FrameLayout
@@ -48,8 +40,10 @@ class OlaOverlayBar(
     private val cruiseBadge: TextView
     private val regenBadge: TextView
     private val hillHoldBadge: TextView
-    private val leftIndBadge: TextView
-    private val rightIndBadge: TextView
+    private val leftIndBadge: FrameLayout
+    private val leftIndIcon: ImageView
+    private val rightIndBadge: FrameLayout
+    private val rightIndIcon: ImageView
     private val speedValueView: TextView
     private val rangeValueView: TextView
     private val modePillView: TextView
@@ -64,23 +58,34 @@ class OlaOverlayBar(
         setBackgroundColor(Color.TRANSPARENT)
         setPadding(dp(12), dp(6), dp(12), dp(4))
 
-        // Left: Liquid Glass Back button + Beam telltales + Side-Stand alert
-        backBtn = TextView(context).apply {
-            text = "\u2190"
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
-            gravity = Gravity.CENTER
+        // Left: OpenDash Back button (stationary) + High/Low beam icons (moving) + Side-Stand alert
+        val backIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_opendash_back)
+            setColorFilter(Color.WHITE)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        backBtn = FrameLayout(context).apply {
             background = liquidGlassDrawable(dp(20).toFloat())
             elevation = dp(4).toFloat()
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+            addView(backIcon, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
             setOnClickListener { onBack() }
         }
         addView(backBtn, LayoutParams(dp(40), dp(40)))
 
-        highBeamBadge = createGlassBadge("HI").apply { visibility = View.GONE }
-        addView(highBeamBadge, LayoutParams(dp(40), dp(36)).apply { marginEnd = dp(6) })
+        highBeamIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_opendash_beam_high)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        highBeamBadge = createIconGlassPill(highBeamIcon, dp(26), dp(18)).apply { visibility = View.GONE }
+        addView(highBeamBadge, LayoutParams(dp(44), dp(36)).apply { marginEnd = dp(6) })
 
-        lowBeamBadge = createGlassBadge("LO").apply { visibility = View.GONE }
-        addView(lowBeamBadge, LayoutParams(dp(40), dp(36)).apply { marginEnd = dp(6) })
+        lowBeamIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_opendash_beam_low)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        lowBeamBadge = createIconGlassPill(lowBeamIcon, dp(26), dp(18)).apply { visibility = View.GONE }
+        addView(lowBeamBadge, LayoutParams(dp(44), dp(36)).apply { marginEnd = dp(6) })
 
         sideStandBadge = createAlertPill("STAND", 0xD9FF3B30.toInt(), Color.WHITE).apply {
             visibility = View.GONE
@@ -93,9 +98,10 @@ class OlaOverlayBar(
             gravity = Gravity.CENTER
         }
 
-        // Lock icon pill (Park only)
+        // OpenDash Lock icon pill (Park only)
         val lockIcon = ImageView(context).apply {
-            setImageResource(R.drawable.ic_ola_lock)
+            setImageResource(R.drawable.ic_opendash_lock)
+            setColorFilter(0xFFFF9F0A.toInt())
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         lockBtn = FrameLayout(context).apply {
@@ -111,8 +117,13 @@ class OlaOverlayBar(
         }
         centerGroup.addView(lockBtn, LayoutParams(dp(44), dp(40)).apply { marginEnd = dp(10) })
 
-        leftIndBadge = createGlassBadge("\u25C0").apply { visibility = View.GONE }
-        centerGroup.addView(leftIndBadge, LayoutParams(dp(38), dp(36)).apply { marginEnd = dp(8) })
+        // OpenDash Left Turn Arrow (Moving only)
+        leftIndIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_opendash_turn_left)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        leftIndBadge = createIconGlassPill(leftIndIcon, dp(22), dp(16)).apply { visibility = View.GONE }
+        centerGroup.addView(leftIndBadge, LayoutParams(dp(40), dp(36)).apply { marginEnd = dp(8) })
 
         // Unified Liquid Glass Telemetry Pill: [ Speed | Range | Mode ]
         speedValueView = createValueText()
@@ -163,23 +174,29 @@ class OlaOverlayBar(
         }
         centerGroup.addView(batteryPill, LayoutParams(dp(86), dp(40)))
 
-        // Trunk icon pill (Park only)
+        // OpenDash Trunk icon pill (Park only)
         trunkIconView = ImageView(context).apply {
-            setImageResource(R.drawable.ic_ola_trunk_closed)
+            setImageResource(R.drawable.ic_opendash_trunk_closed)
+            setColorFilter(0xFF64B4FF.toInt())
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         trunkBtn = FrameLayout(context).apply {
             background = liquidGlassDrawable(dp(20).toFloat())
             elevation = dp(4).toFloat()
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-            addView(trunkIconView, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
+            setPadding(dp(9), dp(8), dp(9), dp(8))
+            addView(trunkIconView, FrameLayout.LayoutParams(dp(24), dp(18), Gravity.CENTER))
             setOnClickListener { OlaVehicleSource.requestTrunkOpen() }
             visibility = View.GONE
         }
         centerGroup.addView(trunkBtn, LayoutParams(dp(44), dp(40)).apply { marginStart = dp(10) })
 
-        rightIndBadge = createGlassBadge("\u25B6").apply { visibility = View.GONE }
-        centerGroup.addView(rightIndBadge, LayoutParams(dp(38), dp(36)).apply { marginStart = dp(8) })
+        // OpenDash Right Turn Arrow (Moving only)
+        rightIndIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_opendash_turn_right)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        rightIndBadge = createIconGlassPill(rightIndIcon, dp(22), dp(16)).apply { visibility = View.GONE }
+        centerGroup.addView(rightIndBadge, LayoutParams(dp(40), dp(36)).apply { marginStart = dp(8) })
 
         cruiseBadge = createAlertPill("CRUISE", 0xD900C7BE.toInt(), Color.BLACK).apply { visibility = View.GONE }
         centerGroup.addView(cruiseBadge, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
@@ -195,18 +212,21 @@ class OlaOverlayBar(
 
         addView(centerGroup, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
 
-        // Right: Liquid Glass Close button (stationary only)
-        closeBtn = TextView(context).apply {
-            text = "\u2715"
-            setTextColor(0xFFFF453A.toInt())
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-            gravity = Gravity.CENTER
+        // Right: OpenDash Close button (stationary only)
+        val closeIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_opendash_close)
+            setColorFilter(0xFFFF453A.toInt())
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        closeBtn = FrameLayout(context).apply {
             background = liquidGlassDrawable(
                 radiusPx = dp(20).toFloat(),
                 tintColor = 0x38FF453A,
                 borderColor = 0x66FF453A,
             )
             elevation = dp(4).toFloat()
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+            addView(closeIcon, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
             setOnClickListener { onClose() }
         }
         addView(closeBtn, LayoutParams(dp(40), dp(40)))
@@ -236,14 +256,16 @@ class OlaOverlayBar(
 
         if (showParkActions) {
             if (state.trunkOpen == true) {
-                trunkIconView.setImageResource(R.drawable.ic_ola_trunk_open)
+                trunkIconView.setImageResource(R.drawable.ic_opendash_trunk_open)
+                trunkIconView.setColorFilter(Color.WHITE)
                 trunkBtn.background = liquidGlassDrawable(
                     radiusPx = dp(20).toFloat(),
                     tintColor = 0xD9FF3B30.toInt(),
                     borderColor = 0x99FF9B94.toInt(),
                 )
             } else {
-                trunkIconView.setImageResource(R.drawable.ic_ola_trunk_closed)
+                trunkIconView.setImageResource(R.drawable.ic_opendash_trunk_closed)
+                trunkIconView.setColorFilter(0xFF64B4FF.toInt())
                 trunkBtn.background = liquidGlassDrawable(dp(20).toFloat())
             }
         }
@@ -260,10 +282,10 @@ class OlaOverlayBar(
         hillHoldBadge.visibility = if (!state.isParked && state.hillHoldActive) View.VISIBLE else View.GONE
 
         if (showDriveTelltales) {
-            styleTelltale(highBeamBadge, state.highBeamOn, 0xD90A84FF.toInt(), Color.WHITE)
-            styleTelltale(lowBeamBadge, state.lowBeamOn, 0xD930D158.toInt(), Color.BLACK)
-            styleTelltale(leftIndBadge, state.leftIndicatorOn, 0xD930D158.toInt(), Color.BLACK)
-            styleTelltale(rightIndBadge, state.rightIndicatorOn, 0xD930D158.toInt(), Color.BLACK)
+            styleIconTelltale(highBeamBadge, highBeamIcon, state.highBeamOn, 0xD90A84FF.toInt(), Color.WHITE)
+            styleIconTelltale(lowBeamBadge, lowBeamIcon, state.lowBeamOn, 0xD930D158.toInt(), Color.BLACK)
+            styleIconTelltale(leftIndBadge, leftIndIcon, state.leftIndicatorOn, 0xD9FF9F0A.toInt(), Color.BLACK)
+            styleIconTelltale(rightIndBadge, rightIndIcon, state.rightIndicatorOn, 0xD9FF9F0A.toInt(), Color.BLACK)
         }
 
         speedValueView.text = if (state.speedKmh >= 0) state.speedKmh.toString() else "--"
@@ -276,7 +298,6 @@ class OlaOverlayBar(
             "normal" -> 0x3864B4FF to 0xFF70BDFF.toInt()
             "sport" -> 0x40FF9500 to 0xFFFFB340.toInt()
             "hyper" -> 0x48FF3B30 to 0xFFFF6961.toInt()
-            "reverse" -> 0xE6FF375F.toInt() to Color.WHITE
             "easy park" -> 0xE6BF5AF2.toInt() to Color.WHITE
             else -> 0x24FFFFFF to 0xFFF2F2F7.toInt()
         }
@@ -305,15 +326,28 @@ class OlaOverlayBar(
         batteryFillView.background = roundedBg(fillColor, dp(17).toFloat())
     }
 
-    private fun styleTelltale(view: TextView, active: Boolean, activeBg: Int, activeFg: Int) {
+    private fun styleIconTelltale(
+        container: FrameLayout,
+        icon: ImageView,
+        active: Boolean,
+        activeBg: Int,
+        activeTint: Int,
+    ) {
         if (active) {
-            view.setTextColor(activeFg)
-            view.background = liquidGlassDrawable(dp(18).toFloat(), tintColor = activeBg, borderColor = 0x80FFFFFF.toInt())
+            icon.setColorFilter(activeTint)
+            container.background = liquidGlassDrawable(dp(18).toFloat(), tintColor = activeBg, borderColor = 0x80FFFFFF.toInt())
         } else {
-            view.setTextColor(0x66FFFFFF)
-            view.background = liquidGlassDrawable(dp(18).toFloat())
+            icon.setColorFilter(0x66FFFFFF)
+            container.background = liquidGlassDrawable(dp(18).toFloat())
         }
     }
+
+    private fun createIconGlassPill(icon: ImageView, iconW: Int, iconH: Int): FrameLayout =
+        FrameLayout(context).apply {
+            background = liquidGlassDrawable(dp(18).toFloat())
+            elevation = dp(4).toFloat()
+            addView(icon, FrameLayout.LayoutParams(iconW, iconH, Gravity.CENTER))
+        }
 
     private fun liquidGlassDrawable(
         radiusPx: Float,
@@ -355,16 +389,6 @@ class OlaOverlayBar(
             background = liquidGlassDrawable(dp(17).toFloat(), tintColor = bgColor, borderColor = 0x66FFFFFF)
             elevation = dp(4).toFloat()
         }
-
-    private fun createGlassBadge(label: String): TextView = TextView(context).apply {
-        text = label
-        setTextColor(0x66FFFFFF)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-        typeface = Typeface.DEFAULT_BOLD
-        gravity = Gravity.CENTER
-        background = liquidGlassDrawable(dp(18).toFloat())
-        elevation = dp(4).toFloat()
-    }
 
     private fun createValueText(): TextView = TextView(context).apply {
         setTextColor(Color.WHITE)
