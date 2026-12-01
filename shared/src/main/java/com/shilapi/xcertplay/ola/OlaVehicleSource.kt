@@ -299,9 +299,11 @@ object OlaVehicleSource {
             started = true
         }
         bindInternal()
+        OlaHhmisBeamSource.start(context)
     }
 
     fun stop() {
+        OlaHhmisBeamSource.stop()
         val ctx: Context?
         val wasBound: Boolean
         synchronized(lock) {
@@ -347,6 +349,14 @@ object OlaVehicleSource {
         mainHandler.post {
             for (listener in handleBarListeners) listener(event)
         }
+    }
+
+    internal fun updateHighBeam(on: Boolean) {
+        update { copy(highBeamOn = on) }
+    }
+
+    internal fun updateLowBeam(on: Boolean) {
+        update { copy(lowBeamOn = on) }
     }
 
     /** Sends Seat_Unlock_Cmd only when parked and stationary (3s cooldown). */

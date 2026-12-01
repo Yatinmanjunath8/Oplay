@@ -31,6 +31,7 @@
 
     <queries>
         <package android:name="com.olaelectric.vehicleparser" />
+        <package android:name="com.android.hmiserverapp" />
         <package android:name="com.byd.carsettings" />
         <package android:name="com.byd.appmgr" />
         <package android:name="com.byd.deviceinfo" />

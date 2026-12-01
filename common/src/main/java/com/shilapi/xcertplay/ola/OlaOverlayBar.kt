@@ -283,7 +283,7 @@ class OlaOverlayBar(
 
         if (showDriveTelltales) {
             styleIconTelltale(highBeamBadge, highBeamIcon, state.highBeamOn, 0xD90A84FF.toInt(), Color.WHITE)
-            styleIconTelltale(lowBeamBadge, lowBeamIcon, state.lowBeamOn, 0xD930D158.toInt(), Color.BLACK)
+            styleIconTelltale(lowBeamBadge, lowBeamIcon, state.lowBeamOn && !state.highBeamOn, 0xD930D158.toInt(), Color.BLACK)
             styleIconTelltale(leftIndBadge, leftIndIcon, state.leftIndicatorOn, 0xD9FF9F0A.toInt(), Color.BLACK)
             styleIconTelltale(rightIndBadge, rightIndIcon, state.rightIndicatorOn, 0xD9FF9F0A.toInt(), Color.BLACK)
         }
