@@ -6463,7 +6463,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         if (disconnectBluetooth) {
             OlaBluetoothCleanup.disconnectAudioProfiles(applicationContext)
         }
-        shutdown(terminateProcess = false, reason = if (disconnectBluetooth) "Scooter locked" else "User closed OLApple") {
+        shutdown(terminateProcess = false, reason = if (disconnectBluetooth) "Scooter locked" else "User closed OPlay") {
             OlaWifiP2pCleanup.removeGroup(applicationContext)
             if (disconnectBluetooth) {
                 OlaBluetoothCleanup.disconnectAudioProfiles(applicationContext)

@@ -150,8 +150,8 @@ object AirPlayPersistence {
     private const val SAFE_AREA_KEY_PREFIX = "safe_area_"
     private const val CUSTOM_ICON_FILE = "airplay-icon.png"
 
-    const val DEFAULT_MANUFACTURER = "Oplay"
-    const val DEFAULT_MODEL = "Oplay"
+    const val DEFAULT_MANUFACTURER = "OPlay"
+    const val DEFAULT_MODEL = "OPlay"
     const val DEFAULT_OEM_LABEL = "Homescreen"
     const val DEFAULT_CAR_BRAND = "default"
     const val DEFAULT_MFI_I2C_PATH = "/dev/i2c-1"

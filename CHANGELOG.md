@@ -2,7 +2,7 @@
 
 ## v0.1.0-oplay
 
-- Forked from `shihabal3amri/DiPlay` and rebranded to **Oplay** by [Yatinmanjunath8](https://github.com/Yatinmanjunath8).
+- Forked from `shihabal3amri/DiPlay` and rebranded to **OPlay** by [Yatinmanjunath8](https://github.com/Yatinmanjunath8).
 - Added clean-room `com.olaelectric.vehicleinterface` AIDL integration (`OlaVehicleSource`, `OlaVehicleState`) binding directly to `VehicleParserService` without root.
 - Added persistent 52 dp `OlaOverlayBar` above the CarPlay viewport (Speed, Range, Mode, Battery, `←` Back without quitting, `✕` Close with full Wi-Fi Direct teardown).
 - Added Park-only **Lock** and **Trunk** buttons (`ICommanderService`), red/blue Trunk open state, and moving `TRUNK` warning badge.
