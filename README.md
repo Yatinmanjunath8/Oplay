@@ -1,15 +1,15 @@
-# OLApple
+# Oplay
 
 **Wireless Apple CarPlay for the Ola S1 Pro Gen 1 head unit.**  
 Developed by [**Yatinmanjunath8**](https://github.com/Yatinmanjunath8) · Forked from [shihabal3amri/DiPlay](https://github.com/shihabal3amri/DiPlay).
 
-[Releases (APK)](https://github.com/Yatinmanjunath8/OLApple/releases) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/Yatinmanjunath8/OLApple/issues)
+[Releases (APK)](https://github.com/Yatinmanjunath8/Oplay/releases) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/Yatinmanjunath8/Oplay/issues)
 
-![OLApple running CarPlay on Ola S1 Pro Gen 1](docs/screenshots/olapple-carplay.jpg)
+![Oplay running CarPlay on Ola S1 Pro Gen 1](docs/screenshots/oplay-carplay.jpg)
 
 ## v0.1.0 — Ola S1 Pro Gen 1
 
-Install on the **Ola head unit** (Android 10, 1280×768), not on the iPhone. Download the ready-to-install APK from [Releases](https://github.com/Yatinmanjunath8/OLApple/releases).
+Install on the **Ola head unit** (Android 10, 1280×768), not on the iPhone. Download the ready-to-install APK from [Releases](https://github.com/Yatinmanjunath8/Oplay/releases).
 
 ### Features
 
