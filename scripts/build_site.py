@@ -23,7 +23,7 @@ HTML = f'''<!doctype html>
   <link rel="canonical" href="{BASE}">
   <meta property="og:title" content="OPlay — Wireless CarPlay for Ola S1 Pro Gen 1">
   <meta property="og:description" content="Liquid Glass top telemetry bar, live vehicle data, Park-mode Lock & Trunk controls, and clean Wi-Fi Direct teardown.">
-  <meta property="og:image" content="{BASE}assets/carplay.jpg">
+  <meta property="og:image" content="{BASE}assets/carplay.png">
   <meta property="og:url" content="{BASE}">
   <meta property="og:type" content="website">
   <style>
@@ -120,10 +120,10 @@ HTML = f'''<!doctype html>
       <h2>On the Scooter</h2>
       <div class="screens">
         <figure>
-          <a href="./assets/carplay.jpg">
-            <img src="./assets/carplay.jpg" width="1280" height="768" loading="lazy" alt="OPlay running wireless Apple CarPlay on the Ola S1 Pro Gen 1 head unit">
+          <a href="./assets/carplay.png">
+            <img src="./assets/carplay.png" width="1280" height="768" loading="lazy" alt="OPlay running wireless Apple CarPlay on the Ola S1 Pro Gen 1 head unit">
           </a>
-          <figcaption>Wireless Apple CarPlay on the Ola S1 Pro Gen 1 head unit with the live telemetry bar above the CarPlay viewport.</figcaption>
+          <figcaption>Wireless Apple CarPlay with the transparent Liquid Glass telemetry bar, Park-mode Lock &amp; Trunk controls, and Homescreen icon.</figcaption>
         </figure>
         <figure>
           <a href="./assets/home.png">
