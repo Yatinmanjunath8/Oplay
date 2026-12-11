@@ -12,6 +12,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RelativeLayout
 import android.widget.TextView
 import com.shilapi.xcertplay.host.R
 
@@ -24,7 +25,7 @@ class OlaOverlayBar(
     private val onBack: () -> Unit,
     private val onClose: () -> Unit,
     private val onLock: () -> Unit = {},
-) : LinearLayout(context) {
+) : RelativeLayout(context) {
 
     private val backBtn: FrameLayout
     private val closeBtn: FrameLayout
@@ -76,12 +77,14 @@ class OlaOverlayBar(
     private val listener: (OlaVehicleState) -> Unit = { state -> bind(state) }
 
     init {
-        orientation = HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
         setBackgroundColor(Color.TRANSPARENT)
         setPadding(dp(12), dp(6), dp(12), dp(4))
 
-        // Left: OpenDash Back button (stationary) + High/Low beam icons (moving) + Side-Stand alert
+        // Far Left: OpenDash Back button (stationary) + High/Low beam icons (moving) + Side-Stand alert
+        val farLeftGroup = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         val backIcon = ImageView(context).apply {
             setImageResource(R.drawable.ic_opendash_back)
             setColorFilter(Color.WHITE)
@@ -94,72 +97,51 @@ class OlaOverlayBar(
             addView(backIcon, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
             setOnClickListener { onBack() }
         }
-        addView(backBtn, LayoutParams(dp(40), dp(40)))
+        farLeftGroup.addView(backBtn, LinearLayout.LayoutParams(dp(40), dp(40)))
 
         highBeamIcon = ImageView(context).apply {
             setImageResource(R.drawable.ic_opendash_beam_high)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         highBeamBadge = createIconGlassPill(highBeamIcon, dp(26), dp(18)).apply { visibility = View.GONE }
-        addView(highBeamBadge, LayoutParams(dp(44), dp(36)).apply { marginEnd = dp(6) })
+        farLeftGroup.addView(highBeamBadge, LinearLayout.LayoutParams(dp(44), dp(36)).apply { marginEnd = dp(6) })
 
         lowBeamIcon = ImageView(context).apply {
             setImageResource(R.drawable.ic_opendash_beam_low)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         lowBeamBadge = createIconGlassPill(lowBeamIcon, dp(26), dp(18)).apply { visibility = View.GONE }
-        addView(lowBeamBadge, LayoutParams(dp(44), dp(36)).apply { marginEnd = dp(6) })
+        farLeftGroup.addView(lowBeamBadge, LinearLayout.LayoutParams(dp(44), dp(36)).apply { marginEnd = dp(6) })
 
         sideStandBadge = createAlertPill("STAND", 0xD9FF3B30.toInt(), Color.WHITE).apply {
             visibility = View.GONE
         }
-        addView(sideStandBadge, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
+        farLeftGroup.addView(sideStandBadge, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
+        addView(farLeftGroup, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            addRule(ALIGN_PARENT_START)
+            addRule(CENTER_VERTICAL)
+        })
 
-        // Center floating Liquid Glass cluster
-        val centerGroup = LinearLayout(context).apply {
-            orientation = HORIZONTAL
-            gravity = Gravity.CENTER
+        // Pinned Center Cluster: [ Speed | Range | Mode ] + [ Battery ] — never shifts horizontally
+        val centerCluster = LinearLayout(context).apply {
+            id = View.generateViewId()
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
         }
-
-        // OpenDash Lock icon pill (Park only)
-        val lockIcon = ImageView(context).apply {
-            setImageResource(R.drawable.ic_opendash_lock)
-            setColorFilter(0xFFFF9F0A.toInt())
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }
-        lockBtn = FrameLayout(context).apply {
-            background = liquidGlassDrawable(dp(20).toFloat())
-            elevation = dp(4).toFloat()
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-            addView(lockIcon, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
-            setOnClickListener {
-                OlaVehicleSource.requestLock()
-                onLock()
-            }
-            visibility = View.GONE
-        }
-        centerGroup.addView(lockBtn, LayoutParams(dp(44), dp(40)).apply { marginEnd = dp(10) })
-
-        // OpenDash Left Turn Arrow (Moving only)
-        leftIndIcon = ImageView(context).apply {
-            setImageResource(R.drawable.ic_opendash_turn_left)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }
-        leftIndBadge = createIconGlassPill(leftIndIcon, dp(22), dp(16)).apply { visibility = View.GONE }
-        centerGroup.addView(leftIndBadge, LayoutParams(dp(40), dp(36)).apply { marginEnd = dp(8) })
 
         // Unified Liquid Glass Telemetry Pill: [ Speed | Range | Mode ]
-        speedValueView = createValueText()
-        rangeValueView = createValueText()
+        speedValueView = createValueText().apply { minWidth = dp(24) }
+        rangeValueView = createValueText().apply { minWidth = dp(28) }
         modePillView = TextView(context).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(10), dp(3), dp(10), dp(3))
+            minWidth = dp(64)
             gravity = Gravity.CENTER
         }
 
         val telemetryPill = LinearLayout(context).apply {
-            orientation = HORIZONTAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             isClickable = true
             background = liquidGlassDrawable(dp(20).toFloat())
@@ -174,7 +156,7 @@ class OlaOverlayBar(
             addView(createGlassDivider())
             addView(modePillView)
         }
-        centerGroup.addView(telemetryPill, LayoutParams(LayoutParams.WRAP_CONTENT, dp(40)).apply {
+        centerCluster.addView(telemetryPill, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(40)).apply {
             marginEnd = dp(10)
         })
 
@@ -195,9 +177,51 @@ class OlaOverlayBar(
             addView(batteryFillView, FrameLayout.LayoutParams(0, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.START))
             addView(batteryValueView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         }
-        centerGroup.addView(batteryPill, LayoutParams(dp(86), dp(40)))
+        centerCluster.addView(batteryPill, LinearLayout.LayoutParams(dp(86), dp(40)))
+        addView(centerCluster, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            addRule(CENTER_IN_PARENT)
+        })
 
-        // OpenDash Trunk icon pill (Park only)
+        // Left-of-center cluster: Lock (Park) / Left Indicator (Moving)
+        val leftOfCenter = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL or Gravity.END
+        }
+        val lockIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_opendash_lock)
+            setColorFilter(0xFFFF9F0A.toInt())
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        lockBtn = FrameLayout(context).apply {
+            background = liquidGlassDrawable(dp(20).toFloat())
+            elevation = dp(4).toFloat()
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            addView(lockIcon, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
+            setOnClickListener {
+                OlaVehicleSource.requestLock()
+                onLock()
+            }
+            visibility = View.GONE
+        }
+        leftOfCenter.addView(lockBtn, LinearLayout.LayoutParams(dp(44), dp(40)))
+
+        leftIndIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_opendash_turn_left)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        leftIndBadge = createIconGlassPill(leftIndIcon, dp(22), dp(16)).apply { visibility = View.GONE }
+        leftOfCenter.addView(leftIndBadge, LinearLayout.LayoutParams(dp(40), dp(36)).apply { marginStart = dp(8) })
+        addView(leftOfCenter, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            addRule(START_OF, centerCluster.id)
+            addRule(CENTER_VERTICAL)
+            marginEnd = dp(10)
+        })
+
+        // Right-of-center cluster: Trunk (Park) / Right Indicator + Riding Badges (Moving)
+        val rightOfCenter = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        }
         trunkIconView = ImageView(context).apply {
             setImageResource(R.drawable.ic_opendash_trunk_closed)
             setColorFilter(0xFF64B4FF.toInt())
@@ -211,31 +235,34 @@ class OlaOverlayBar(
             setOnClickListener { OlaVehicleSource.requestTrunkOpen() }
             visibility = View.GONE
         }
-        centerGroup.addView(trunkBtn, LayoutParams(dp(44), dp(40)).apply { marginStart = dp(10) })
+        rightOfCenter.addView(trunkBtn, LinearLayout.LayoutParams(dp(44), dp(40)))
 
-        // OpenDash Right Turn Arrow (Moving only)
         rightIndIcon = ImageView(context).apply {
             setImageResource(R.drawable.ic_opendash_turn_right)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         rightIndBadge = createIconGlassPill(rightIndIcon, dp(22), dp(16)).apply { visibility = View.GONE }
-        centerGroup.addView(rightIndBadge, LayoutParams(dp(40), dp(36)).apply { marginStart = dp(8) })
+        rightOfCenter.addView(rightIndBadge, LinearLayout.LayoutParams(dp(40), dp(36)).apply { marginStart = dp(8) })
 
         cruiseBadge = createAlertPill("CRUISE", 0xD900C7BE.toInt(), Color.BLACK).apply { visibility = View.GONE }
-        centerGroup.addView(cruiseBadge, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
+        rightOfCenter.addView(cruiseBadge, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
 
         regenBadge = createAlertPill("REGEN", 0xD930D158.toInt(), Color.BLACK).apply { visibility = View.GONE }
-        centerGroup.addView(regenBadge, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
+        rightOfCenter.addView(regenBadge, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
 
         hillHoldBadge = createAlertPill("HOLD", 0xD9FF9500.toInt(), Color.BLACK).apply { visibility = View.GONE }
-        centerGroup.addView(hillHoldBadge, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
+        rightOfCenter.addView(hillHoldBadge, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
 
         trunkWarningBadge = createAlertPill("TRUNK", 0xE6FF3B30.toInt(), Color.WHITE).apply { visibility = View.GONE }
-        centerGroup.addView(trunkWarningBadge, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
+        rightOfCenter.addView(trunkWarningBadge, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(6) })
 
-        addView(centerGroup, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+        addView(rightOfCenter, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            addRule(END_OF, centerCluster.id)
+            addRule(CENTER_VERTICAL)
+            marginStart = dp(10)
+        })
 
-        // Right: OpenDash Close button (stationary only)
+        // Far Right: OpenDash Close button (stationary only)
         val closeIcon = ImageView(context).apply {
             setImageResource(R.drawable.ic_opendash_close)
             setColorFilter(0xFFFF453A.toInt())
@@ -252,7 +279,10 @@ class OlaOverlayBar(
             addView(closeIcon, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
             setOnClickListener { onClose() }
         }
-        addView(closeBtn, LayoutParams(dp(40), dp(40)))
+        addView(closeBtn, LayoutParams(dp(40), dp(40)).apply {
+            addRule(ALIGN_PARENT_END)
+            addRule(CENTER_VERTICAL)
+        })
 
         bind(OlaVehicleSource.currentState)
     }
@@ -429,7 +459,7 @@ class OlaOverlayBar(
 
     private fun createGlassDivider(): View = View(context).apply {
         setBackgroundColor(0x38FFFFFF)
-        layoutParams = LayoutParams(dp(1), dp(16)).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(1), dp(16)).apply {
             marginStart = dp(10)
             marginEnd = dp(10)
         }
@@ -451,6 +481,8 @@ class OlaOverlayBar(
         setTextColor(Color.WHITE)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+        fontFeatureSettings = "tnum"
+        gravity = Gravity.END or Gravity.CENTER_VERTICAL
         setPadding(0, 0, dp(4), 0)
     }
 
