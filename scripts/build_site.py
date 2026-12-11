@@ -263,7 +263,7 @@ HTML = f'''<!doctype html>
       <div class="callout-legend">
         <div class="legend-item">
           <span class="legend-badge blue">1</span>
-          <div><strong>Back to Dashboard</strong><p>Returns to OpenDash / launcher without tearing down your active CarPlay session.</p></div>
+          <div><strong>Back to Dashboard</strong><p>Returns to the scooter dashboard / launcher without tearing down your active CarPlay session.</p></div>
         </div>
         <div class="legend-item">
           <span class="legend-badge">2</span>
@@ -354,12 +354,12 @@ HTML = f'''<!doctype html>
         <article class="feature-card">
           <h3>Moving Telltales &amp; Alerts</h3>
           <p><code>Back</code> and <code>Close</code> hide while riding to reveal <code>◀</code>/<code>▶</code> turn indicators, <code>HI</code>/<code>LO</code> beam lamps, and <code>STAND</code>, <code>CRUISE</code>, <code>REGEN</code>, <code>HOLD</code>, and moving <code>TRUNK</code> badges.</p>
-          <div class="tag-row"><span class="pill">OpenDash Icons</span><span class="pill">Live Beams</span></div>
+          <div class="tag-row"><span class="pill">Telltale Badges</span><span class="pill">Live Beams</span></div>
         </article>
         <article class="feature-card">
           <h3>Zero HHMIS Hijacking</h3>
-          <p>Uses multi-client-safe <code>VehicleParserService</code> binding without stealing OpenDash's single HHMIS callback slot, so dashboard numbers stay live when you exit.</p>
-          <div class="tag-row"><span class="pill">OpenDash Safe</span><span class="pill">Dead-Binder Recovery</span></div>
+          <p>Uses multi-client-safe <code>VehicleParserService</code> binding without stealing the dashboard's single HHMIS callback slot, so cluster numbers stay live when you exit.</p>
+          <div class="tag-row"><span class="pill">Multi-Client Safe</span><span class="pill">Dead-Binder Recovery</span></div>
         </article>
         <article class="feature-card">
           <h3>Clean Bluetooth Cleanup</h3>
@@ -400,7 +400,8 @@ HTML = f'''<!doctype html>
       </p>
       <p>
         Forked from <a href="https://github.com/shihabal3amri/DiPlay">shihabal3amri/DiPlay</a> (GPL-3.0) and
-        <a href="https://github.com/shilapi/xcertplay">xcertplay</a> (GPL-3.0). Clean-room
+        <a href="https://github.com/shilapi/xcertplay">xcertplay</a> (GPL-3.0). Top bar and telltale icons credited to
+        <a href="https://github.com/abhijithvijayan/opendash">OpenDash</a>; clean-room
         <code>vehicleparser</code> AIDL interfaces from <a href="https://github.com/abhi245y/ola-dash-sdk">ola-dash-sdk</a>.
         Not affiliated with Apple Inc. or Ola Electric.
       </p>
