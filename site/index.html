@@ -18,18 +18,131 @@
   <style>
     :root {
       --glass-bg: rgba(20, 30, 44, 0.72);
-      --glass-border: rgba(166, 201, 255, 0.16);
+      --glass-border: rgba(166, 201, 255, 0.18);
       --accent: #a6c9ff;
       --accent-soft: rgba(166, 201, 255, 0.12);
     }
     body {
       background: radial-gradient(circle at 20% 0%, #132238 0%, #080d14 55%);
     }
+    .showcase {
+      margin: 44px 0 56px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 28px;
+      backdrop-filter: blur(12px);
+    }
+    .showcase-head {
+      margin-bottom: 20px;
+    }
+    .showcase-head h2 {
+      margin: 0 0 6px;
+    }
+    .showcase-head p {
+      margin: 0;
+      color: #b9c7da;
+      font-size: 15px;
+    }
+    .annotated-frame {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #2c3d53;
+      background: #0b111a;
+    }
+    .annotated-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .callout-ring {
+      position: absolute;
+      border: 2.5px solid #ffd60a;
+      border-radius: 999px;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 214, 10, 0.45);
+      pointer-events: none;
+    }
+    .callout-ring.blue {
+      border-color: #64b4ff;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.55), 0 0 18px rgba(100, 180, 255, 0.45);
+    }
+    .callout-ring.green {
+      border-color: #30d158;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.55), 0 0 18px rgba(48, 209, 88, 0.45);
+    }
+    .callout-ring.red {
+      border-color: #ff453a;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 69, 58, 0.45);
+    }
+    .pin {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #ffd60a;
+      color: #0b111a;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .pin.blue { background: #64b4ff; }
+    .pin.green { background: #30d158; }
+    .pin.red { background: #ff453a; color: #fff; }
+    .callout-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .legend-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: rgba(12, 18, 28, 0.72);
+      border: 1px solid rgba(166, 201, 255, 0.14);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .legend-badge {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #ffd60a;
+      color: #0b111a;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .legend-badge.blue { background: #64b4ff; }
+    .legend-badge.green { background: #30d158; }
+    .legend-badge.red { background: #ff453a; color: #fff; }
+    .legend-item strong {
+      display: block;
+      font-size: 14px;
+      color: #eef3fb;
+      margin-bottom: 3px;
+    }
+    .legend-item p {
+      margin: 0;
+      font-size: 13px;
+      color: #b9c7da;
+      line-height: 1.45;
+    }
     .feature-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 18px;
-      margin: 28px 0 48px;
+      margin: 24px 0 48px;
     }
     .feature-card {
       background: var(--glass-bg);
@@ -63,6 +176,10 @@
       border: 1px solid var(--glass-border);
       color: var(--accent);
     }
+    @media (max-width: 700px) {
+      .showcase { padding: 18px; }
+      .pin { width: 20px; height: 20px; font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -76,7 +193,8 @@
         </span>
       </a>
       <nav class="languages" aria-label="Links">
-        <a href="#features">Features</a>
+        <a href="#showcase">Features</a>
+        <a href="#safety">Safety</a>
         <a href="#install">Install</a>
         <a href="https://github.com/Yatinmanjunath8/OPlay/releases">Releases</a>
         <a href="https://github.com/Yatinmanjunath8/OPlay">GitHub ↗</a>
@@ -96,7 +214,7 @@
       </p>
       <div class="actions">
         <a class="button" href="https://github.com/Yatinmanjunath8/OPlay/releases/latest">Download Latest APK <span aria-hidden="true">↓</span></a>
-        <a class="button secondary" href="#install">How to install</a>
+        <a class="button secondary" href="#showcase">Explore Features</a>
       </div>
       <p class="promise">No jailbreak, dongle, or external server required.</p>
       <p class="note">
@@ -105,88 +223,161 @@
       </p>
     </section>
 
-    <section class="gallery">
-      <h2>On the Scooter</h2>
-      <div class="screens">
-        <figure>
-          <a href="./assets/carplay.png">
-            <img src="./assets/carplay.png" width="1280" height="768" loading="lazy" alt="OPlay running wireless Apple CarPlay on the Ola S1 Pro Gen 1 head unit">
-          </a>
-          <figcaption>Parked mode: Liquid Glass telemetry bar with Park-only Lock &amp; Trunk controls and Homescreen icon.</figcaption>
-        </figure>
-        <figure>
-          <a href="./assets/carplay-drive.png">
-            <img src="./assets/carplay-drive.png" width="1280" height="768" loading="lazy" alt="OPlay in Normal drive mode on the Ola S1 Pro Gen 1 head unit">
-          </a>
-          <figcaption>Drive mode: Lock &amp; Trunk hide automatically outside Park while Speed, Range, Mode, and Battery stay visible.</figcaption>
-        </figure>
-        <figure>
-          <a href="./assets/home.png">
-            <img src="./assets/home.png" width="1280" height="768" loading="lazy" alt="OPlay home screen on the Ola S1 Pro Gen 1 head unit">
-          </a>
-          <figcaption>OPlay wireless CarPlay launcher on the 1280×768 Ola S1 Pro Gen 1 display.</figcaption>
-        </figure>
+    <section class="showcase" id="showcase">
+      <div class="showcase-head">
+        <span class="eyebrow">01 · PARKED &amp; TELEMETRY BAR</span>
+        <h2>Liquid Glass Overlay &amp; Park Controls</h2>
+        <p>CarPlay wallpaper extends cleanly behind the 54 dp floating bar while CarPlay SafeArea keeps Maps and Phone controls unobstructed underneath.</p>
+      </div>
+      <div class="annotated-frame">
+        <img src="./assets/carplay.png" width="1280" height="768" loading="lazy" alt="OPlay Parked mode with annotated Liquid Glass top bar controls">
+        <!-- 1: Back button -->
+        <div class="callout-ring blue" style="left:1.3%; top:2.2%; width:4.2%; height:7.2%;"></div>
+        <div class="pin blue" style="left:3.4%; top:11.6%;">1</div>
+        <!-- 2: Lock button -->
+        <div class="callout-ring" style="left:27.4%; top:2.2%; width:4.6%; height:7.2%;"></div>
+        <div class="pin" style="left:29.7%; top:11.6%;">2</div>
+        <!-- 3: Speed | Range | Mode pill -->
+        <div class="callout-ring blue" style="left:32.4%; top:2.0%; width:23.0%; height:7.6%;"></div>
+        <div class="pin blue" style="left:43.9%; top:11.8%;">3</div>
+        <!-- 4: Battery pill -->
+        <div class="callout-ring green" style="left:55.8%; top:2.0%; width:10.6%; height:7.6%;"></div>
+        <div class="pin green" style="left:61.1%; top:11.8%;">4</div>
+        <!-- 5: Trunk & Close -->
+        <div class="callout-ring blue" style="left:67.2%; top:2.2%; width:4.6%; height:7.2%;"></div>
+        <div class="pin blue" style="left:69.5%; top:11.6%;">5</div>
+        <div class="callout-ring red" style="left:93.9%; top:2.2%; width:4.5%; height:7.2%;"></div>
+        <div class="pin red" style="left:96.1%; top:11.6%;">6</div>
+      </div>
+      <div class="callout-legend">
+        <div class="legend-item">
+          <span class="legend-badge blue">1</span>
+          <div><strong>Back to Dashboard</strong><p>Returns to OpenDash / launcher without tearing down your active CarPlay session.</p></div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge">2</span>
+          <div><strong>Park-Only Lock</strong><p>Visible only when parked &amp; stationary. Locks the scooter, drops audio BT, and returns HOME.</p></div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge blue">3</span>
+          <div><strong>Speed · Range · Mode Pill</strong><p>Live <code>VehicleParserService</code> telemetry with color-coded Normal, Sport, Hyper, Eco &amp; Easy Park badges.</p></div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge green">4</span>
+          <div><strong>Battery SOC Pill</strong><p>Live percentage fill + charging indicator, plus iAP2 EV battery/range for Apple Maps routing.</p></div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge blue">5</span>
+          <div><strong>Park-Only Trunk</strong><p>Opens the boot via <code>ICommanderService</code>; turns red when open and triggers a moving TRUNK alert.</p></div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge red">6</span>
+          <div><strong>Clean Close (✕)</strong><p>Returns straight to HOME, tears down Wi-Fi Direct, and disconnects audio Bluetooth cleanly.</p></div>
+        </div>
       </div>
     </section>
 
-    <section id="features">
-      <span class="eyebrow">WHAT WE ADDED</span>
-      <h2>Tailored for the Ola S1 Pro Gen 1</h2>
+    <section class="showcase">
+      <div class="showcase-head">
+        <span class="eyebrow">02 · DRIVE MODE &amp; HOMESCREEN</span>
+        <h2>Center-Pinned Layout &amp; Scooter Launcher</h2>
+        <p>Outside Park, Lock and Trunk hide automatically while the telemetry and battery pills stay mathematically pinned at center—zero horizontal shift on throttle.</p>
+      </div>
+      <div class="annotated-frame">
+        <img src="./assets/carplay-drive.png" width="1280" height="768" loading="lazy" alt="OPlay Drive mode with center-pinned telemetry pill and Homescreen icon">
+        <!-- Center telemetry + battery -->
+        <div class="callout-ring blue" style="left:32.2%; top:1.8%; width:34.8%; height:8.0%; border-radius:24px;"></div>
+        <div class="pin blue" style="left:49.6%; top:12.2%;">1</div>
+        <!-- Homescreen icon -->
+        <div class="callout-ring green" style="left:14.7%; top:43.8%; width:8.2%; height:14.5%; border-radius:22px;"></div>
+        <div class="pin green" style="left:18.8%; top:61.0%;">2</div>
+      </div>
+      <div class="callout-legend">
+        <div class="legend-item">
+          <span class="legend-badge blue">1</span>
+          <div><strong>Center-Locked Telemetry</strong><p><code>RelativeLayout</code> center anchoring keeps Speed, Range, Mode, and Battery steady as telltales appear.</p></div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge green">2</span>
+          <div><strong>Homescreen Shortcut</strong><p>Generic scooter icon labeled <strong>Homescreen</strong> inside CarPlay to jump back to your scooter dash anytime.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase">
+      <div class="showcase-head">
+        <span class="eyebrow">03 · WIRELESS LAUNCHER</span>
+        <h2>Wireless-Only Setup &amp; 7&quot; Scaling</h2>
+        <p>Built exclusively for wireless Wi-Fi Direct CarPlay on the Ola S1 Pro Gen 1—wired USB prompts removed, auto-reconnect and 115% UI scale enabled out of the box.</p>
+      </div>
+      <div class="annotated-frame">
+        <img src="./assets/home.png" width="1280" height="768" loading="lazy" alt="OPlay wireless CarPlay launcher screen">
+        <!-- Connect phone -->
+        <div class="callout-ring blue" style="left:5.5%; top:45.0%; width:50.5%; height:15.2%; border-radius:28px;"></div>
+        <div class="pin blue" style="left:30.7%; top:63.2%;">1</div>
+        <!-- Settings -->
+        <div class="callout-ring green" style="left:61.6%; top:26.2%; width:35.2%; height:14.6%; border-radius:28px;"></div>
+        <div class="pin green" style="left:79.2%; top:43.6%;">2</div>
+      </div>
+      <div class="callout-legend">
+        <div class="legend-item">
+          <span class="legend-badge blue">1</span>
+          <div><strong>One-Tap Wi-Fi Direct</strong><p>Auto-reconnects on open or Bluetooth link; remembers your paired iPhone with no USB cable needed.</p></div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge green">2</span>
+          <div><strong>7&quot; Display &amp; Audio Defaults</strong><p><code>115%</code> UI scale (with <code>130%</code> preset) and <code>CarBluetoothAudio</code> enabled to avoid media pause conflicts.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="safety">
+      <span class="eyebrow">04 · RIDING SAFETY &amp; UNDER THE HOOD</span>
+      <h2>Automatic Protections While Moving</h2>
       <div class="feature-grid">
         <article class="feature-card">
-          <h3>Liquid Glass Top Bar &amp; SafeArea</h3>
-          <p>Transparent pill-based top overlay (Speed, Range, Mode, Battery, Lock, Trunk) with CarPlay SafeArea insets so Maps and Phone UI sit cleanly underneath.</p>
-          <div class="tag-row"><span class="pill">54 dp Overlay</span><span class="pill">Cached Drawables</span></div>
+          <h3>Riding Touch Lock</h3>
+          <p>CarPlay touch input locks automatically whenever <code>speed &gt; 0</code> or <code>motorRpm &gt; 80</code> so accidental taps never distract you on the move.</p>
+          <div class="tag-row"><span class="pill">Motion Gated</span><span class="pill">Zero Distraction</span></div>
         </article>
         <article class="feature-card">
-          <h3>Live Vehicle Data &amp; EV Routing</h3>
-          <p>Binds cleanly to <code>VehicleParserService</code> for real-time speed, range, drive mode (including Easy Park), and battery SOC + iAP2 EV status for Apple Maps.</p>
-          <div class="tag-row"><span class="pill">Zero HHMIS Hijack</span><span class="pill">iAP2 EV Status</span></div>
+          <h3>Moving Telltales &amp; Alerts</h3>
+          <p><code>Back</code> and <code>Close</code> hide while riding to reveal <code>◀</code>/<code>▶</code> turn indicators, <code>HI</code>/<code>LO</code> beam lamps, and <code>STAND</code>, <code>CRUISE</code>, <code>REGEN</code>, <code>HOLD</code>, and moving <code>TRUNK</code> badges.</p>
+          <div class="tag-row"><span class="pill">OpenDash Icons</span><span class="pill">Live Beams</span></div>
         </article>
         <article class="feature-card">
-          <h3>Park-Mode Lock &amp; Trunk</h3>
-          <p>Lock and Trunk controls appear only when parked and stationary via <code>ICommanderService</code>. Trunk turns red when open and triggers a moving TRUNK alert.</p>
-          <div class="tag-row"><span class="pill">Park-Only</span><span class="pill">Safety Alerts</span></div>
+          <h3>Zero HHMIS Hijacking</h3>
+          <p>Uses multi-client-safe <code>VehicleParserService</code> binding without stealing OpenDash's single HHMIS callback slot, so dashboard numbers stay live when you exit.</p>
+          <div class="tag-row"><span class="pill">OpenDash Safe</span><span class="pill">Dead-Binder Recovery</span></div>
         </article>
         <article class="feature-card">
-          <h3>Riding Safety &amp; Telltales</h3>
-          <p>CarPlay touch locks automatically while moving (<code>speed &gt; 0</code> or <code>motorRpm &gt; 80</code>); Back and Close hide to reveal indicators, HI/LO beam, and Stand/Cruise/Regen/Hold badges.</p>
-          <div class="tag-row"><span class="pill">Touch Lock</span><span class="pill">OpenDash Icons</span></div>
-        </article>
-        <article class="feature-card">
-          <h3>Wireless-Only &amp; Clean Teardown</h3>
-          <p>Wired USB prompts removed. Closing (✕) or locking immediately returns to HOME, tears down Wi-Fi Direct, and drops audio Bluetooth while keeping Vehicle BLE intact.</p>
-          <div class="tag-row"><span class="pill">Wi-Fi Direct</span><span class="pill">BT Cleanup</span></div>
-        </article>
-        <article class="feature-card">
-          <h3>7&quot; Display &amp; Audio Tuning</h3>
-          <p><code>115%</code> default CarPlay UI scaling (with <code>130%</code> preset), <code>CarBluetoothAudio</code> enabled by default, auto-reconnect on open, and a generic scooter Homescreen icon.</p>
-          <div class="tag-row"><span class="pill">115% UI Scale</span><span class="pill">Auto-Reconnect</span></div>
+          <h3>Clean Bluetooth Cleanup</h3>
+          <p><code>OlaBluetoothCleanup</code> disconnects only scooter audio Bluetooth on Close/Lock while leaving Vehicle BLE untouched for phone/key connectivity.</p>
+          <div class="tag-row"><span class="pill">Audio BT Only</span><span class="pill">BLE Safe</span></div>
         </article>
       </div>
     </section>
 
     <div class="grid">
       <section class="card" id="install">
-        <span class="eyebrow">01</span>
+        <span class="eyebrow">05</span>
         <h2>Install on your scooter</h2>
         <ol>
           <li>While parked, download the latest signed APK from <a href="https://github.com/Yatinmanjunath8/OPlay/releases">GitHub Releases</a> and install it via OpenDash Apps or ADB/gRPC.</li>
           <li>Open <strong>OPlay</strong> and grant Bluetooth, Wi-Fi/Location, and Microphone permissions.</li>
-          <li>Pair your iPhone with the head unit and tap <strong>Connect phone</strong> (or enable auto-reconnect in Settings).</li>
+          <li>Pair your iPhone with the head unit and tap <strong>Connect phone</strong> (or let auto-reconnect handle it).</li>
           <li>Approve the CarPlay prompt on your iPhone; OPlay scales the 7&quot; screen to 115% automatically.</li>
         </ol>
         <p class="note">Package ID: <code>com.yatinmanjunath.display</code>. Release builds keep a consistent signing key so updates install cleanly over previous versions.</p>
       </section>
 
       <section class="card">
-        <span class="eyebrow">02</span>
-        <h2>Latest Stability Updates</h2>
+        <span class="eyebrow">06</span>
+        <h2>In-App Updates &amp; OpenDash</h2>
         <ul>
-          <li>Removed single-slot HHMIS beam callback hijacking so <strong>OpenDash</strong> keeps live telemetry and numbers immediately after exiting OPlay.</li>
-          <li>Hardened <code>OlaVehicleSource</code> with dead-binder recovery, deduplicated state updates, and zero debug log spam.</li>
+          <li>In-app updater points directly to <code>Yatinmanjunath8/OPlay</code> releases.</li>
+          <li>Recognized natively in MyDash Apps drawer as <strong>OPlay</strong> with <code>usableWhileRiding</code> projection support.</li>
           <li>Instant HOME transition on Close (✕) and Lock before async Wi-Fi Direct teardown.</li>
-          <li>In-app update checker points directly to <code>Yatinmanjunath8/OPlay</code>.</li>
         </ul>
         <a href="https://github.com/Yatinmanjunath8/OPlay/releases">View releases &amp; APKs ↗</a>
       </section>
