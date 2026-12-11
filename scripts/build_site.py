@@ -14,14 +14,14 @@ HTML = f'''<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>OPlay · Wireless CarPlay for Ola S1 Pro Gen 1</title>
-  <meta name="description" content="Wireless Apple CarPlay for the Ola S1 Pro Gen 1 head unit with a Liquid Glass telemetry bar, live vehicle data, Park-mode controls, and riding safety lock.">
+  <title>OPlay · Wireless CarPlay for Ola Electric Scooters</title>
+  <meta name="description" content="Wireless Apple CarPlay for Ola electric scooters with a Liquid Glass telemetry bar, live vehicle data, Park-mode controls, and riding safety lock.">
   <meta name="theme-color" content="#080d14">
   <link rel="icon" href="./assets/icon.png">
   <link rel="stylesheet" href="./assets/site.css">
   <script src="./assets/downloads.js" defer></script>
   <link rel="canonical" href="{BASE}">
-  <meta property="og:title" content="OPlay — Wireless CarPlay for Ola S1 Pro Gen 1">
+  <meta property="og:title" content="OPlay — Wireless CarPlay for Ola Electric Scooters">
   <meta property="og:description" content="Liquid Glass top telemetry bar, live vehicle data, Park-mode Lock & Trunk controls, and clean Wi-Fi Direct teardown.">
   <meta property="og:image" content="{BASE}assets/carplay.png">
   <meta property="og:url" content="{BASE}">
@@ -200,7 +200,7 @@ HTML = f'''<!doctype html>
         <img src="./assets/icon.png" width="56" height="56" alt="OPlay icon">
         <span>
           <strong>OPlay</strong>
-          <small>Wireless CarPlay for Ola S1 Pro Gen 1 · by Yatinmanjunath8</small>
+          <small>Wireless CarPlay for Ola Electric Scooters · by Yatinmanjunath8</small>
         </span>
       </a>
       <nav class="languages" aria-label="Links">
@@ -214,12 +214,12 @@ HTML = f'''<!doctype html>
 
     <section class="hero">
       <div class="meta">
-        <span class="badge">OLA S1 PRO GEN 1 · v<bdi>{VERSION}</bdi></span>
+        <span class="badge">OLA ELECTRIC SCOOTERS · v<bdi>{VERSION}</bdi></span>
         <span class="downloads" hidden><bdi></bdi> downloads</span>
       </div>
       <h1>Wireless CarPlay.<br>Built for the Ola Dash.</h1>
       <p class="intro">
-        OPlay brings wireless Apple CarPlay to the Ola S1 Pro Gen 1 head unit (Android 10, 1280×768)
+        OPlay brings wireless Apple CarPlay to Ola electric scooter head units (Android 10, 1280×768)
         with a transparent Liquid Glass top telemetry bar, live CAN/vehicle data, Park-mode controls,
         and automatic riding safety lock.
       </p>
@@ -319,7 +319,7 @@ HTML = f'''<!doctype html>
       <div class="showcase-head">
         <span class="eyebrow">03 · WIRELESS LAUNCHER</span>
         <h2>Wireless-Only Setup &amp; 7&quot; Scaling</h2>
-        <p>Built exclusively for wireless Wi-Fi Direct CarPlay on the Ola S1 Pro Gen 1—wired USB prompts removed, auto-reconnect and 115% UI scale enabled out of the box.</p>
+        <p>Built exclusively for wireless Wi-Fi Direct CarPlay on Ola electric scooters—wired USB prompts removed, auto-reconnect and 115% UI scale enabled out of the box.</p>
       </div>
       <div class="annotated-frame">
         <img src="./assets/home.png" width="1280" height="768" loading="lazy" alt="OPlay wireless CarPlay launcher screen">
@@ -395,7 +395,10 @@ HTML = f'''<!doctype html>
     </div>
 
     <section class="signing">
-      <h2>Credits &amp; Licenses</h2>
+      <h2>Tested On &amp; Credits</h2>
+      <p>
+        <strong>Tested on:</strong> Ola S1 Pro Gen 1.
+      </p>
       <p>
         Forked from <a href="https://github.com/shihabal3amri/DiPlay">shihabal3amri/DiPlay</a> (GPL-3.0) and
         <a href="https://github.com/shilapi/xcertplay">xcertplay</a> (GPL-3.0). Clean-room
@@ -411,7 +414,7 @@ HTML = f'''<!doctype html>
         <a href="{REPO}/blob/main/CHANGELOG.md">Changelog</a>
         <a href="{REPO}/issues">Report an issue</a>
       </nav>
-      <p>OPlay · Maintained by Yatinmanjunath8 for Ola S1 Pro Gen 1.</p>
+      <p>OPlay · Maintained by Yatinmanjunath8 for Ola electric scooters · Tested on Ola S1 Pro Gen 1.</p>
     </footer>
   </main>
 </body>
