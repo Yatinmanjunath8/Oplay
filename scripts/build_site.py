@@ -214,7 +214,7 @@ HTML = f'''<!doctype html>
 
     <section class="hero">
       <div class="meta">
-        <span class="badge">OLA ELECTRIC SCOOTERS · v<bdi>{VERSION}</bdi></span>
+        <span class="badge">v<bdi>{VERSION}</bdi></span>
         <span class="downloads" hidden><bdi></bdi> downloads</span>
       </div>
       <h1>Wireless CarPlay.<br>Built for the Ola Dash.</h1>
