@@ -6459,6 +6459,15 @@ open class CarPlayHostActivity : ComponentActivity() {
         releaseCarPlayTouches()
         OlaVehicleSource.removeLockListener(scooterLockListener)
         OlaVehicleSource.removeHandleBarListener(handleBarListener)
+        // Return to the scooter's HOME launcher (OpenDash) immediately so neither
+        // wake-after-lock nor close (X) leaves OPlay in front while teardown runs.
+        runCatching {
+            startActivity(
+                Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
         OlaWifiP2pCleanup.removeGroup(applicationContext)
         if (disconnectBluetooth) {
             OlaBluetoothCleanup.disconnectAudioProfiles(applicationContext)

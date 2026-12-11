@@ -95,18 +95,14 @@ object OlaVehicleSource {
         }
 
         override fun isHighBeamOn(on: Boolean) {
-            Log.d(TAG, "isHighBeamOn=$on")
             update { copy(highBeamOn = on) }
         }
 
         override fun isLowBeamOn(on: Boolean) {
-            Log.d(TAG, "isLowBeamOn=$on")
             update { copy(lowBeamOn = on) }
         }
 
-        override fun isPositionLightOn(on: Boolean) {
-            Log.d(TAG, "isPositionLightOn=$on")
-        }
+        override fun isPositionLightOn(on: Boolean) = Unit
 
         override fun isSideStandOn(on: Boolean) {
             update { copy(sideStandDown = on) }
@@ -253,7 +249,16 @@ object OlaVehicleSource {
 
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-            val ctx = appContext ?: return
+            val ctx: Context?
+            val isStarted: Boolean
+            synchronized(lock) {
+                ctx = appContext
+                isStarted = started
+            }
+            if (!isStarted || ctx == null) {
+                if (ctx != null) runCatching { ctx.unbindService(this) }
+                return
+            }
             try {
                 val vehicleService = IVehicleService.Stub.asInterface(service)
                 val parser = vehicleService?.parserServiceBinder
@@ -283,7 +288,22 @@ object OlaVehicleSource {
         override fun onServiceDisconnected(name: ComponentName?) {
             Log.w(TAG, "VehicleParserService disconnected")
             commander = null
-            update { copy(connected = false, isParked = false) }
+            update { copy(connected = false) }
+            scheduleReconnect()
+        }
+
+        override fun onBindingDied(name: ComponentName?) {
+            Log.w(TAG, "VehicleParserService binding died")
+            commander = null
+            synchronized(lock) { bound = false }
+            update { copy(connected = false) }
+            scheduleReconnect()
+        }
+
+        override fun onNullBinding(name: ComponentName?) {
+            Log.w(TAG, "VehicleParserService returned null binding")
+            commander = null
+            synchronized(lock) { bound = false }
             scheduleReconnect()
         }
     }
@@ -299,11 +319,9 @@ object OlaVehicleSource {
             started = true
         }
         bindInternal()
-        OlaHhmisBeamSource.start(context)
     }
 
     fun stop() {
-        OlaHhmisBeamSource.stop()
         val ctx: Context?
         val wasBound: Boolean
         synchronized(lock) {
@@ -314,6 +332,7 @@ object OlaVehicleSource {
         }
         mainHandler.removeCallbacks(reconnectRunnable)
         commander = null
+        lastLockState = null
         if (wasBound && ctx != null) {
             runCatching { ctx.unbindService(serviceConnection) }
         }
@@ -434,7 +453,11 @@ object OlaVehicleSource {
 
     private fun update(transform: OlaVehicleState.() -> OlaVehicleState) {
         val next = synchronized(lock) {
-            currentState.transform().also { currentState = it }
+            val prev = currentState
+            val updated = prev.transform()
+            if (updated == prev) return
+            currentState = updated
+            updated
         }
         mainHandler.post {
             for (listener in listeners) listener(next)

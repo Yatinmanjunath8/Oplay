@@ -50,6 +50,29 @@ class OlaOverlayBar(
     private val batteryFillView: View
     private val batteryValueView: TextView
 
+    private val glass20 = liquidGlassDrawable(dp(20).toFloat())
+    private val glass18 = liquidGlassDrawable(dp(18).toFloat())
+    private val trunkOpenBg = liquidGlassDrawable(
+        radiusPx = dp(20).toFloat(),
+        tintColor = 0xD9FF3B30.toInt(),
+        borderColor = 0x99FF9B94.toInt(),
+    )
+    private val highBeamActiveBg = liquidGlassDrawable(dp(18).toFloat(), tintColor = 0xD90A84FF.toInt(), borderColor = 0x80FFFFFF.toInt())
+    private val lowBeamActiveBg = liquidGlassDrawable(dp(18).toFloat(), tintColor = 0xD930D158.toInt(), borderColor = 0x80FFFFFF.toInt())
+    private val indicatorActiveBg = liquidGlassDrawable(dp(18).toFloat(), tintColor = 0xD9FF9F0A.toInt(), borderColor = 0x80FFFFFF.toInt())
+    private val modePillBg = roundedBg(0x24FFFFFF, dp(14).toFloat())
+    private val batteryFillBg = roundedBg(0x22FFFFFF, dp(17).toFloat())
+
+    private var lastBoundState: OlaVehicleState? = null
+    private var lastTrunkOpen: Boolean? = null
+    private var lastModeBg: Int = 0
+    private var lastFillColor: Int = 0
+    private var lastFillWidth: Int = -1
+    private var lastHighBeamActive: Boolean? = null
+    private var lastLowBeamActive: Boolean? = null
+    private var lastLeftIndActive: Boolean? = null
+    private var lastRightIndActive: Boolean? = null
+
     private val listener: (OlaVehicleState) -> Unit = { state -> bind(state) }
 
     init {
@@ -245,6 +268,9 @@ class OlaOverlayBar(
     }
 
     private fun bind(state: OlaVehicleState) {
+        if (state == lastBoundState) return
+        lastBoundState = state
+
         val moving = state.isMoving
         val showParkActions = !moving && state.isParked
 
@@ -255,18 +281,18 @@ class OlaOverlayBar(
         sideStandBadge.visibility = if (state.sideStandDown) View.VISIBLE else View.GONE
 
         if (showParkActions) {
-            if (state.trunkOpen == true) {
-                trunkIconView.setImageResource(R.drawable.ic_opendash_trunk_open)
-                trunkIconView.setColorFilter(Color.WHITE)
-                trunkBtn.background = liquidGlassDrawable(
-                    radiusPx = dp(20).toFloat(),
-                    tintColor = 0xD9FF3B30.toInt(),
-                    borderColor = 0x99FF9B94.toInt(),
-                )
-            } else {
-                trunkIconView.setImageResource(R.drawable.ic_opendash_trunk_closed)
-                trunkIconView.setColorFilter(0xFF64B4FF.toInt())
-                trunkBtn.background = liquidGlassDrawable(dp(20).toFloat())
+            val isOpen = state.trunkOpen == true
+            if (lastTrunkOpen != isOpen) {
+                lastTrunkOpen = isOpen
+                if (isOpen) {
+                    trunkIconView.setImageResource(R.drawable.ic_opendash_trunk_open)
+                    trunkIconView.setColorFilter(Color.WHITE)
+                    trunkBtn.background = trunkOpenBg
+                } else {
+                    trunkIconView.setImageResource(R.drawable.ic_opendash_trunk_closed)
+                    trunkIconView.setColorFilter(0xFF64B4FF.toInt())
+                    trunkBtn.background = glass20
+                }
             }
         }
 
@@ -282,10 +308,26 @@ class OlaOverlayBar(
         hillHoldBadge.visibility = if (!state.isParked && state.hillHoldActive) View.VISIBLE else View.GONE
 
         if (showDriveTelltales) {
-            styleIconTelltale(highBeamBadge, highBeamIcon, state.highBeamOn, 0xD90A84FF.toInt(), Color.WHITE)
-            styleIconTelltale(lowBeamBadge, lowBeamIcon, state.lowBeamOn && !state.highBeamOn, 0xD930D158.toInt(), Color.BLACK)
-            styleIconTelltale(leftIndBadge, leftIndIcon, state.leftIndicatorOn, 0xD9FF9F0A.toInt(), Color.BLACK)
-            styleIconTelltale(rightIndBadge, rightIndIcon, state.rightIndicatorOn, 0xD9FF9F0A.toInt(), Color.BLACK)
+            val highActive = state.highBeamOn
+            if (lastHighBeamActive != highActive) {
+                lastHighBeamActive = highActive
+                styleIconTelltale(highBeamBadge, highBeamIcon, highActive, highBeamActiveBg, Color.WHITE)
+            }
+            val lowActive = state.lowBeamOn && !state.highBeamOn
+            if (lastLowBeamActive != lowActive) {
+                lastLowBeamActive = lowActive
+                styleIconTelltale(lowBeamBadge, lowBeamIcon, lowActive, lowBeamActiveBg, Color.BLACK)
+            }
+            val leftActive = state.leftIndicatorOn
+            if (lastLeftIndActive != leftActive) {
+                lastLeftIndActive = leftActive
+                styleIconTelltale(leftIndBadge, leftIndIcon, leftActive, indicatorActiveBg, Color.BLACK)
+            }
+            val rightActive = state.rightIndicatorOn
+            if (lastRightIndActive != rightActive) {
+                lastRightIndActive = rightActive
+                styleIconTelltale(rightIndBadge, rightIndIcon, rightActive, indicatorActiveBg, Color.BLACK)
+            }
         }
 
         speedValueView.text = if (state.speedKmh >= 0) state.speedKmh.toString() else "--"
@@ -302,7 +344,13 @@ class OlaOverlayBar(
             else -> 0x24FFFFFF to 0xFFF2F2F7.toInt()
         }
         modePillView.setTextColor(modeFg)
-        modePillView.background = roundedBg(modeBg, dp(14).toFloat())
+        if (lastModeBg != modeBg) {
+            lastModeBg = modeBg
+            modePillBg.setColor(modeBg)
+            if (modePillView.background !== modePillBg) {
+                modePillView.background = modePillBg
+            }
+        }
 
         // Battery pill with percentage inside
         val soc = state.socPct
@@ -315,30 +363,39 @@ class OlaOverlayBar(
         val fillColor = when {
             soc < 0 -> 0x22FFFFFF
             clamped > 50 -> 0xCC30D158.toInt()
-            clamped > 20 -> 0xD9FF9500.toInt()
+            clamped > 25 -> 0xD9FF9500.toInt()
             else -> 0xE6FF3B30.toInt()
         }
         val maxFillWidth = dp(80)
         val fillWidth = if (soc < 0) 0 else ((maxFillWidth * clamped) / 100f).toInt().coerceAtLeast(dp(18))
-        batteryFillView.layoutParams = (batteryFillView.layoutParams as FrameLayout.LayoutParams).apply {
-            width = fillWidth
+        if (lastFillWidth != fillWidth) {
+            lastFillWidth = fillWidth
+            batteryFillView.layoutParams = (batteryFillView.layoutParams as FrameLayout.LayoutParams).apply {
+                width = fillWidth
+            }
         }
-        batteryFillView.background = roundedBg(fillColor, dp(17).toFloat())
+        if (lastFillColor != fillColor) {
+            lastFillColor = fillColor
+            batteryFillBg.setColor(fillColor)
+            if (batteryFillView.background !== batteryFillBg) {
+                batteryFillView.background = batteryFillBg
+            }
+        }
     }
 
     private fun styleIconTelltale(
         container: FrameLayout,
         icon: ImageView,
         active: Boolean,
-        activeBg: Int,
+        activeDrawable: LayerDrawable,
         activeTint: Int,
     ) {
         if (active) {
             icon.setColorFilter(activeTint)
-            container.background = liquidGlassDrawable(dp(18).toFloat(), tintColor = activeBg, borderColor = 0x80FFFFFF.toInt())
+            container.background = activeDrawable
         } else {
             icon.setColorFilter(0x66FFFFFF)
-            container.background = liquidGlassDrawable(dp(18).toFloat())
+            container.background = glass18
         }
     }
 
