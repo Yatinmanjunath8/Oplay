@@ -2288,8 +2288,8 @@ open class CarPlayHostActivity : ComponentActivity() {
                 releaseCarPlayTouches()
                 moveTaskToBack(true)
             },
-            onClose = { closeAndTeardownWifiP2p(disconnectBluetooth = false) },
-            onLock = { closeAndTeardownWifiP2p(disconnectBluetooth = true) },
+            onClose = { closeAndTeardownWifiP2p(reason = "User closed OPlay") },
+            onLock = { closeAndTeardownWifiP2p(reason = "Scooter locked") },
         )
         root.addView(olaOverlay, FrameLayout.LayoutParams(-1, dp(54), Gravity.TOP))
         settingsMenu = buildSettingsMenu().apply { visibility = View.GONE }
@@ -6424,7 +6424,7 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     private val scooterLockListener: () -> Unit = {
         if (!isDestroyed && !isFinishing) {
-            closeAndTeardownWifiP2p(disconnectBluetooth = true)
+            closeAndTeardownWifiP2p(reason = "Scooter locked")
         }
     }
 
@@ -6455,7 +6455,8 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
     }
 
-    private fun closeAndTeardownWifiP2p(disconnectBluetooth: Boolean = false) {
+    private fun closeAndTeardownWifiP2p(reason: String = "User closed OPlay") {
+        val disconnectBluetooth = AirPlayPersistence.loadDisconnectBluetoothOnExit(this)
         releaseCarPlayTouches()
         OlaVehicleSource.removeLockListener(scooterLockListener)
         OlaVehicleSource.removeHandleBarListener(handleBarListener)
@@ -6472,7 +6473,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         if (disconnectBluetooth) {
             OlaBluetoothCleanup.disconnectAudioProfiles(applicationContext)
         }
-        shutdown(terminateProcess = false, reason = if (disconnectBluetooth) "Scooter locked" else "User closed OPlay") {
+        shutdown(terminateProcess = false, reason = reason) {
             OlaWifiP2pCleanup.removeGroup(applicationContext)
             if (disconnectBluetooth) {
                 OlaBluetoothCleanup.disconnectAudioProfiles(applicationContext)

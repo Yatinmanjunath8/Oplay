@@ -2134,6 +2134,10 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 AirPlayPersistence.saveCarMusicLinkDrop(this, it)
                 markReconnectNeeded()
             }
+            toggle(card, getString(R.string.settings_disconnect_bt_on_exit), getString(R.string.settings_disconnect_bt_on_exit_description),
+                AirPlayPersistence.loadDisconnectBluetoothOnExit(this)) {
+                AirPlayPersistence.saveDisconnectBluetoothOnExit(this, it)
+            }
         }
         filteredSection(content, SettingsSection.CAR_BUTTON,
             getString(R.string.car_button_in_carplay), R.drawable.ic_dp_car) { card -> carButtonCard = card; carButtonControls(card) }
