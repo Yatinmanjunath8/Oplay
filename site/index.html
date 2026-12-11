@@ -219,7 +219,7 @@
       <p class="promise">No jailbreak, dongle, or external server required.</p>
       <p class="note">
         Install on the <strong>Ola head unit</strong> (<code>com.yatinmanjunath.display</code>), not on your iPhone.
-        Works standalone or alongside <strong>OpenDash</strong> without interfering with dashboard CAN/HHMIS signals.
+        Keeps dashboard CAN/HHMIS signals untouched on exit.
       </p>
     </section>
 
@@ -363,23 +363,22 @@
         <span class="eyebrow">05</span>
         <h2>Install on your scooter</h2>
         <ol>
-          <li>While parked, download the latest signed APK from <a href="https://github.com/Yatinmanjunath8/OPlay/releases">GitHub Releases</a> and install it via OpenDash Apps or ADB/gRPC.</li>
-          <li>Open <strong>OPlay</strong> and grant Bluetooth, Wi-Fi/Location, and Microphone permissions.</li>
-          <li>Pair your iPhone with the head unit and tap <strong>Connect phone</strong> (or let auto-reconnect handle it).</li>
-          <li>Approve the CarPlay prompt on your iPhone; OPlay scales the 7&quot; screen to 115% automatically.</li>
+          <li>While parked, download the latest signed APK from <a href="https://github.com/Yatinmanjunath8/OPlay/releases">GitHub Releases</a>.</li>
+          <li>Install the APK on the scooter head unit (via your launcher/Apps manager or ADB/gRPC).</li>
+          <li>Package ID is <code>com.yatinmanjunath.display</code>; future releases keep the same signing key so updates install cleanly over previous versions.</li>
         </ol>
-        <p class="note">Package ID: <code>com.yatinmanjunath.display</code>. Release builds keep a consistent signing key so updates install cleanly over previous versions.</p>
+        <a href="https://github.com/Yatinmanjunath8/OPlay/releases">View releases &amp; APKs ↗</a>
       </section>
 
-      <section class="card">
+      <section class="card" id="setup">
         <span class="eyebrow">06</span>
-        <h2>In-App Updates &amp; OpenDash</h2>
-        <ul>
-          <li>In-app updater points directly to <code>Yatinmanjunath8/OPlay</code> releases.</li>
-          <li>Recognized natively in MyDash Apps drawer as <strong>OPlay</strong> with <code>usableWhileRiding</code> projection support.</li>
-          <li>Instant HOME transition on Close (✕) and Lock before async Wi-Fi Direct teardown.</li>
-        </ul>
-        <a href="https://github.com/Yatinmanjunath8/OPlay/releases">View releases &amp; APKs ↗</a>
+        <h2>Setup after installation (Wi-Fi Direct recommended)</h2>
+        <ol>
+          <li>Open <strong>OPlay</strong> while parked and grant the requested <strong>Bluetooth</strong>, <strong>Wi-Fi / Location</strong>, and <strong>Microphone</strong> permissions.</li>
+          <li>In <strong>Settings → Connection</strong>, select <strong>Wi-Fi Direct (Recommended)</strong> — this gives the fastest, most reliable wireless CarPlay link without configuring a hotspot.</li>
+          <li>Keep the scooter's Wi-Fi switch and Bluetooth turned on, pair your iPhone with the scooter, and tap <strong>Connect phone</strong> (or enable <strong>Auto-reconnect</strong>).</li>
+          <li>Approve the CarPlay prompt on your iPhone. Keep <strong>115% UI Scale</strong> and <strong>CarBluetoothAudio</strong> enabled for the best 7&quot; experience.</li>
+        </ol>
       </section>
     </div>
 
